@@ -1,0 +1,8 @@
+
+requests>=2.31,<3
+geopandas>=0.14,<2
+PyYAML>=6,<7
+rasterio>=1.4,<2
+numpy>=2,<3
+python-dotenv
+sentinelhub
