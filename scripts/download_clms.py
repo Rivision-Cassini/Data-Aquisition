@@ -468,68 +468,71 @@ def download_clms(product_name, product):
 # ============================================================
 # 13. ALLE PRODUKTE HERUNTERLADEN
 # ============================================================
+def main():
+    logger.info(
+        "Starte CLMS-Download für %s",
+        YEAR
+    )
 
-logger.info(
-    "Starte CLMS-Download für %s",
-    YEAR
-)
+    logger.info(
+        "Aktivierte Produkte: %s",
+        list(PRODUCTS.keys())
+    )
 
-logger.info(
-    "Aktivierte Produkte: %s",
-    list(PRODUCTS.keys())
-)
+    success_count = 0
+    error_count = 0
 
-success_count = 0
-error_count = 0
+    for name, product in PRODUCTS.items():
 
-for name, product in PRODUCTS.items():
+        try:
 
-    try:
+            download_clms(
+                name,
+                product
+            )
 
-        download_clms(
-            name,
-            product
-        )
+            success_count += 1
 
-        success_count += 1
+        except Exception:
 
-    except Exception:
+            error_count += 1
 
-        error_count += 1
-
-        logger.exception(
-            "Fehler beim Download von %s",
-            name
-        )
+            logger.exception(
+                "Fehler beim Download von %s",
+                name
+            )
 
 
-# ============================================================
-# 14. ZUSAMMENFASSUNG
-# ============================================================
+    # ============================================================
+    # 14. ZUSAMMENFASSUNG
+    # ============================================================
 
-logger.info(
-    "========================================"
-)
+    logger.info(
+        "========================================"
+    )
 
-logger.info(
-    "CLMS DOWNLOAD ABGESCHLOSSEN"
-)
+    logger.info(
+        "CLMS DOWNLOAD ABGESCHLOSSEN"
+    )
 
-logger.info(
-    "Erfolgreich: %s",
-    success_count
-)
+    logger.info(
+        "Erfolgreich: %s",
+        success_count
+    )
 
-logger.info(
-    "Fehler: %s",
-    error_count
-)
+    logger.info(
+        "Fehler: %s",
+        error_count
+    )
 
-logger.info(
-    "Ausgabeordner: %s",
-    OUTPUT_DIR
-)
+    logger.info(
+        "Ausgabeordner: %s",
+        OUTPUT_DIR
+    )
 
-logger.info(
-    "========================================"
-)
+    logger.info(
+        "========================================"
+    )
+
+if __name__ == "__main__":
+    sys.exit(main())
