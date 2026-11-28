@@ -1,0 +1,215 @@
+# ============================================================
+# DGM1 DOWNLOAD KONFIGURATION
+# ============================================================
+
+source:
+  url: "https://geobasis-rlp.de/data/dgm1/current/tif/"
+  filename_pattern: "dgm1_32_{east}_{north}_1_rp_{year}.tif"
+
+
+# ============================================================
+# EINGABEDATEN
+# ============================================================
+
+input:
+  polygon: "data/input/gebiet.geojson"
+  target_crs: "EPSG:25832"
+
+
+# ============================================================
+# DOWNLOAD-AUSGABE
+# ============================================================
+
+output:
+  directory: "data/output/DGM1"
+  manifest: "download_manifest.csv"
+
+
+# ============================================================
+# DOWNLOAD-PARAMETER
+# ============================================================
+
+download:
+  timeout: 120
+  retries: 3
+  delay: 0.3
+  skip_existing: true
+  chunk_size: 1048576
+
+
+# ============================================================
+# RASTERVERARBEITUNG
+# ============================================================
+
+processing:
+
+  input_directory: "data/output/DGM1"
+  output_directory: "data/output/processed"
+  output_filename: "DGM_10m.tif"
+  temporary_directory: null
+
+  nodata: -9999
+  target_resolution: 10
+
+  resampling_method: "average"
+
+  dtype: "float32"
+
+  crop: true
+  all_touched: false
+
+  mosaic_method: "first"
+
+  compress: "deflate"
+  predictor: 3
+  tiled: true
+  block_size: 256
+  bigtiff: "IF_SAFER"
+
+  cleanup: true
+
+
+# ============================================================
+# CLMS DOWNLOAD KONFIGURATION
+# ============================================================
+
+clms_download:
+
+  enabled: true
+
+  # Bezugsjahr
+  year: 2024
+
+  # Rasterauflösung in Metern
+  resolution: 10
+
+  # Maximale Pixelanzahl pro Dimension
+  max_pixels_per_dimension: 2500
+
+  # CRS für den CLMS-Download
+  target_crs: "EPSG:3035"
+
+  # Ausgabeordner
+  output_directory: "data/output/CLMS"
+
+  # Dateinamenssuffix
+  filename_suffix: "10m"
+
+  # Temporäre Dateien löschen
+  cleanup: true
+
+  # Sentinel Hub Zugangsdaten
+  credentials:
+    env_file: "API/Python_CLMS.txt"
+    client_id_key: "CLIENT_ID"
+    client_secret_key: "CLIENT_SECRET"
+
+  # Sentinel Hub API
+  sentinelhub:
+    token_url: "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+    base_url: "https://sh.dataspace.copernicus.eu"
+
+  # CLMS Produkte
+  products:
+
+    GRA:
+      enabled: true
+      collection: "74eeaebb-d8eb-4e7e-909c-ab55465a8791"
+      band: "GRA"
+      dtype: "uint8"
+      sample_type: "UINT8"
+      nodata: 255
+
+    CTY:
+      enabled: true
+      collection: "4fa71893-371f-4440-97c4-917f569f67b2"
+      band: "CTY"
+      dtype: "uint16"
+      sample_type: "UINT16"
+      nodata: 65535
+
+    TCD:
+      enabled: true
+      collection: "3751d55a-7370-4071-9543-493ec3341d16"
+      band: "TCD"
+      dtype: "uint8"
+      sample_type: "UINT8"
+      nodata: 255
+
+
+# ============================================================
+# CLMS EINGABEDATEN
+# ============================================================
+
+clms:
+
+  gra: "data/output/CLMS/GRA/GRA_2024_10m.tif"
+
+  cty: "data/output/CLMS/CTY/CTY_2024_10m.tif"
+
+  tcd: "data/output/CLMS/TCD/TCD_2024_10m.tif"
+
+  # Optional: bereits rasterisierter Urban Atlas
+  urban_atlas: null
+  urban_n_by_code: {}
+
+  # Beispiel:
+  # urban_atlas: "data/output/UrbanAtlas/UA_2021_10m.tif"
+
+
+# ============================================================
+# MANNING-N PARAMETER
+# ============================================================
+
+manning:
+
+  # Rauheitsbeiwerte
+  parameters:
+
+    bare: 0.030
+
+    crop: 0.060
+
+    grass: 0.150
+
+    forest: 0.400
+
+  # Optional: Urban Atlas Klassencodes
+  urban_n_by_code:
+
+    # "11100": 0.015
+    # "11210": 0.025
+    # "12100": 0.025
+    # "14100": 0.075
+
+  # Ausgabe
+  output:
+
+    filename: "Manning_n_Final.tif"
+
+    nodata: -9999
+
+    dtype: "float32"
+
+    compress: "lzw"
+
+    predictor: 3
+
+    tiled: true
+
+    block_size: 256
+
+    bigtiff: "IF_SAFER"
+
+  # Resampling für kategoriale CLMS-Daten
+  resampling_method: "nearest"
+
+# ============================================================
+# LOGGING
+# ============================================================
+
+logging:
+  verbose: true
+  level: "INFO"
+  date_format: "%H:%M:%S"
+  format: "%(asctime)s | %(levelname)s | %(message)s"
